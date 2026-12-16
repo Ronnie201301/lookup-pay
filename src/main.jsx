@@ -1,8 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-// Global CSS
-import "./styles/globals.css";
+// Global CSS — single source of truth (black/white/gold design system)
 import "./index.css";
 
 // Root component

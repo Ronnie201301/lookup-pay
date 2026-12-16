@@ -108,7 +108,7 @@ const ProductSetup = () => {
         }
       } catch (_) { console.log('Offline: products will sync later'); }
 
-      navigate('/dashboard');
+      navigate('/business');
     } catch (err) {
       console.error('Error saving products:', err);
       setErrors({ submit: 'Failed to save products. Please try again.' });

@@ -4,13 +4,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { CURRENCIES } from '@/utils/currencyUtils';
 import { supabase } from '@/integrations/supabase/client';
 import db from '@/services/db';
-import { ChevronLeft, Check, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowLeft, Check, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import logo from '@/assets/logo.png';
+import LookUpLogo from '@/components/LookUpLogo';
 
 const THEME_COLORS = [
   { name: 'Blue',    hex: '#3B82F6' },
@@ -52,19 +51,19 @@ const Settings = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="bg-card border-b sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4 flex items-center gap-3">
-          <button onClick={() => navigate('/dashboard')}
-            className="h-10 w-10 flex items-center justify-center rounded-md border border-border hover:bg-muted">
-            <ChevronLeft className="h-6 w-6 stroke-[3]" />
+    <div className="min-h-screen bg-ivory">
+      <header className="bg-ink border-b border-ink-800 sticky top-0 z-10">
+        <div className="lu-container py-4 flex items-center gap-4">
+          <button onClick={() => navigate('/business')}
+            className="flex items-center gap-2 text-ink-400 hover:text-gold text-sm font-medium transition-colors">
+            <ArrowLeft className="h-4 w-4" /> Back
           </button>
-          <img src={logo} alt="" className="h-10 w-10 rounded" />
-          <h1 className="text-xl font-bold">Settings</h1>
+          <LookUpLogo variant="light" size={24} />
+          <h1 className="text-white font-bold ml-2">Business Settings</h1>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-6 max-w-lg space-y-5">
+      <div className="lu-container py-6 max-w-lg space-y-5">
 
         {/* Business info */}
         <Card>
@@ -149,9 +148,9 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        <Button onClick={handleSave} disabled={saving} className="w-full py-6 text-base">
-          {saving ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Saving…</> : 'Save Settings'}
-        </Button>
+        <button onClick={handleSave} disabled={saving} className="btn-gold w-full justify-center py-3 shadow-gold disabled:opacity-60">
+          {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : 'Save Settings'}
+        </button>
       </div>
     </div>
   );

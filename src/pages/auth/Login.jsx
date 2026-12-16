@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
-import { Eye, EyeOff } from "lucide-react";
-import logo from "@/assets/logo.png";
+import { Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
+import LookUpLogo from "@/components/LookUpLogo";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -12,128 +12,106 @@ export default function Login() {
     if (!loading && user) navigate("/business", { replace: true });
   }, [user, loading, navigate]);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [attemptCount, setAttemptCount] = useState(0);
-  const [blockedUntil, setBlockedUntil] = useState(null);
+  const [email,       setEmail]       = useState("");
+  const [password,    setPassword]    = useState("");
+  const [showPwd,     setShowPwd]     = useState(false);
+  const [errorMsg,    setErrorMsg]    = useState("");
+  const [submitting,  setSubmitting]  = useState(false);
+  const [attempts,    setAttempts]    = useState(0);
+  const [blockedUntil,setBlockedUntil]= useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
-
     if (blockedUntil && Date.now() < blockedUntil) {
-      const secs = Math.ceil((blockedUntil - Date.now()) / 1000);
-      setErrorMsg(`Too many failed attempts. Wait ${secs}s before trying again.`);
+      setErrorMsg(`Too many attempts. Wait ${Math.ceil((blockedUntil-Date.now())/1000)}s.`);
       return;
     }
-
-    if (!email.includes("@")) {
-      setErrorMsg("Enter a valid email address.");
-      return;
-    }
-
+    if (!email.includes("@")) { setErrorMsg("Enter a valid email address."); return; }
     setSubmitting(true);
     try {
       await signInWithEmail(email, password);
-      setAttemptCount(0);
-      setBlockedUntil(null);
       navigate("/business");
-    } catch (error) {
-      console.error("Login error:", error);
-      const msg = error?.message || '';
-      if (msg.includes('Email not confirmed')) {
-        setErrorMsg("Please confirm your email first, or disable email confirmation in Supabase.");
-      } else if (msg.includes('Invalid login credentials') || msg.includes('invalid_credentials')) {
-        setErrorMsg("Wrong email or password. Please try again.");
-      } else {
-        // Show the real error so we can diagnose it
-        setErrorMsg(`Sign in failed: ${msg || 'Unknown error'}`);
-      }
-      const newCount = attemptCount + 1;
-      setAttemptCount(newCount);
-      if (newCount >= 5) setBlockedUntil(Date.now() + 60000);
-    } finally {
-      setSubmitting(false);
-    }
+    } catch (err) {
+      const msg = err?.message || '';
+      if (msg.includes('Email not confirmed'))            setErrorMsg("Please confirm your email or disable confirmation in Supabase.");
+      else if (msg.includes('Invalid login credentials')) setErrorMsg("Wrong email or password.");
+      else                                                setErrorMsg(`Sign in failed: ${msg}`);
+      const n = attempts + 1;
+      setAttempts(n);
+      if (n >= 5) setBlockedUntil(Date.now() + 60000);
+    } finally { setSubmitting(false); }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-blue-700">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
-      </div>
-    );
-  }
+  if (loading) return (
+    <div className="min-h-screen bg-ink flex items-center justify-center">
+      <Loader2 className="h-10 w-10 animate-spin text-gold" />
+    </div>
+  );
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-blue-700">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl">
+    <div className="min-h-screen bg-ink flex flex-col items-center justify-center px-4 py-10 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute inset-0 bg-hero-pattern opacity-30 pointer-events-none" />
+      <div className="absolute top-0 left-0 w-96 h-96 bg-gold/5 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl pointer-events-none" />
 
-        {/* Logo + Title */}
-        <div className="flex flex-col items-center mb-6 gap-3">
-          <img src={logo} alt="LookUp Pay" className="h-14 w-14 rounded-xl object-contain" />
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900">Welcome Back</h1>
-            <p className="text-sm text-gray-500 mt-1">Sign in to your LookUp Pay account</p>
-          </div>
+      <div className="w-full max-w-sm relative z-10">
+        {/* Back link */}
+        <button onClick={() => navigate('/')}
+          className="flex items-center gap-1.5 text-ink-400 hover:text-gold text-sm font-medium mb-8 transition-colors">
+          <ArrowLeft className="h-4 w-4" /> Back to Directory
+        </button>
+
+        {/* Logo */}
+        <div className="mb-8">
+          <LookUpLogo variant="light" size={36} />
+          <h1 className="text-3xl font-display font-black text-white mt-5">Welcome back</h1>
+          <p className="text-ink-400 mt-1.5 text-sm">Sign in to manage your business listings</p>
         </div>
 
+        {/* Error */}
         {errorMsg && (
-          <div className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3 mb-4 text-center">
+          <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-xl px-4 py-3 mb-5">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-
-          {/* Email */}
-          <input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); setErrorMsg(""); }}
-            required
-            autoComplete="email"
-            className="w-full p-3 bg-gray-100 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-
-          {/* Password */}
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Password"
-              value={password}
-              onChange={(e) => { setPassword(e.target.value); setErrorMsg(""); }}
-              required
-              autoComplete="current-password"
-              className="w-full p-3 bg-gray-100 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-            >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
+          <div>
+            <label className="block text-sm font-semibold text-ink-300 mb-1.5">Email address</label>
+            <input type="email" value={email}
+              onChange={e => { setEmail(e.target.value); setErrorMsg(""); }}
+              placeholder="you@example.com" required autoComplete="email"
+              className="w-full px-4 py-3 rounded-xl bg-ink-800 border border-ink-700
+                         text-white placeholder-ink-500 text-sm
+                         focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent transition-all" />
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full p-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold rounded-xl transition-colors"
-          >
-            {submitting ? "Signing in..." : "Sign In"}
+          <div>
+            <label className="block text-sm font-semibold text-ink-300 mb-1.5">Password</label>
+            <div className="relative">
+              <input type={showPwd ? "text" : "password"} value={password}
+                onChange={e => { setPassword(e.target.value); setErrorMsg(""); }}
+                placeholder="••••••••" required autoComplete="current-password"
+                className="w-full px-4 py-3 pr-12 rounded-xl bg-ink-800 border border-ink-700
+                           text-white placeholder-ink-500 text-sm
+                           focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent transition-all" />
+              <button type="button" onClick={() => setShowPwd(v=>!v)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-400 hover:text-gold transition-colors">
+                {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" disabled={submitting}
+            className="btn-gold w-full justify-center py-3 mt-2 shadow-gold disabled:opacity-60">
+            {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Signing in…</> : 'Sign In'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-5">
+        <p className="text-center text-sm text-ink-400 mt-6">
           Don't have an account?{" "}
-          <Link to="/signup" className="text-blue-600 font-bold hover:underline">
-            Create Account
-          </Link>
+          <Link to="/signup" className="text-gold font-semibold hover:underline">Create one free</Link>
         </p>
       </div>
     </div>
