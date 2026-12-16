@@ -59,24 +59,16 @@ export default function Directory() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      let q = supabase
+      let { data, error } = await supabase
         .from('products')
         .select(`
           id, name, description, price, images, image_url,
           category, whatsapp, phone,
           enterprises ( id, business_name, tagline, address, phone_number, theme_color )
         `)
-        .eq('is_active', true);
+        .eq('is_active', true)
+        .order('updated_at', { ascending: false });
 
-      // Try published filter — gracefully fall back if column missing
-      let { data, error } = await q.eq('is_published', true);
-      if (error && (error.code === '42703' || error.message?.includes('is_published'))) {
-        ({ data, error } = await supabase
-          .from('products')
-          .select(`id, name, description, price, image_url, category, whatsapp, phone,
-                   enterprises ( id, business_name, tagline, address, phone_number, theme_color )`)
-          .eq('is_active', true));
-      }
       if (error) throw error;
 
       let list = data || [];
