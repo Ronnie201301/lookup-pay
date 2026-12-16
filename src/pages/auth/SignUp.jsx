@@ -21,7 +21,7 @@ export default function SignUp() {
   const { user, loading, signUpWithEmail } = useAuth();
 
   useEffect(() => {
-    if (!loading && user) navigate("/dashboard", { replace: true });
+    if (!loading && user) navigate("/business", { replace: true });
   }, [user, loading, navigate]);
 
   const [form, setForm] = useState({ businessName: "", email: "", password: "" });
@@ -68,9 +68,8 @@ export default function SignUp() {
       if (result?.session) {
         navigate("/onboarding");
       } else {
-        // Email confirmation required — tell the user
-        setServerError(""); 
-        navigate("/onboarding"); // proceed anyway; enterprise is saved locally
+        setServerError("");
+        navigate("/onboarding");
       }
     } catch (error) {
       console.error("Signup error full details:", error);

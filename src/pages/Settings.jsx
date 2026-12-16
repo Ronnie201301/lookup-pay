@@ -43,6 +43,7 @@ const Settings = () => {
       await updateEnterpriseSettings(form);
       await refreshEnterprise();
       toast({ title: 'Settings saved ✅' });
+      navigate('/business');
     } catch (err) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
     } finally {

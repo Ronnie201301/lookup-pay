@@ -9,7 +9,7 @@ export default function Login() {
   const { user, loading, signInWithEmail } = useAuth();
 
   useEffect(() => {
-    if (!loading && user) navigate("/dashboard", { replace: true });
+    if (!loading && user) navigate("/business", { replace: true });
   }, [user, loading, navigate]);
 
   const [email, setEmail] = useState("");
@@ -40,7 +40,7 @@ export default function Login() {
       await signInWithEmail(email, password);
       setAttemptCount(0);
       setBlockedUntil(null);
-      navigate("/dashboard");
+      navigate("/business");
     } catch (error) {
       console.error("Login error:", error);
       const msg = error?.message || '';
